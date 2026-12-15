@@ -1,0 +1,14 @@
+{
+  "name": "Sekar UI — React Admin Dashboard UI Library",
+  "short_name": "Sekar UI",
+  "description": "Open-source React admin dashboard UI library: components, icons, design tokens, rich text editor, file upload, theming, and CMS templates.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8EC",
+  "theme_color": "#7C4DFF",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "logo.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

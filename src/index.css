@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font, token, base style, dan surface (`.k-panel*`) berasal dari
+   `@sofronzz/sekar-ui/styles.css`. Scene & pola titik ditangani <Scene />. */
