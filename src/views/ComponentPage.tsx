@@ -13,7 +13,10 @@ function groupDocs(docs: ComponentDoc[]): Array<{ group: string; docs: Component
     if (list) list.push(doc);
     else map.set(doc.group, [doc]);
   }
-  return Array.from(map.entries()).map(([group, groupDocs]) => ({ group, docs: groupDocs }));
+  return Array.from(map.entries()).map(([group, groupDocs]) => ({
+    group,
+    docs: [...groupDocs].sort((a, b) => a.name.localeCompare(b.name)),
+  }));
 }
 
 /**

@@ -68,7 +68,9 @@ import { Plus } from "@sofronzz/sekar-ui";
   spinner: `import { Spinner } from "@sofronzz/sekar-ui";
 
 <Spinner />
-<Spinner size={24} />`,
+<Spinner size={24} label="Memuat data" />
+
+// Di atas tombol gelap/berwarna: <Spinner size={16} tone="current" />`,
 
   switch: `import { Switch } from "@sofronzz/sekar-ui";
 
@@ -120,6 +122,7 @@ const [checked, setChecked] = React.useState(false);
   dialog: `import {
   Dialog,
   DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -138,7 +141,9 @@ const [checked, setChecked] = React.useState(false);
       <DialogDescription>Pastikan data sudah benar.</DialogDescription>
     </DialogHeader>
     <DialogFooter>
-      <Button variant="outline">Batal</Button>
+      <DialogClose asChild>
+        <Button variant="outline">Batal</Button>
+      </DialogClose>
       <Button>Lanjutkan</Button>
     </DialogFooter>
   </DialogContent>
@@ -147,6 +152,7 @@ const [checked, setChecked] = React.useState(false);
   sheet: `import {
   Sheet,
   SheetTrigger,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -165,7 +171,9 @@ const [checked, setChecked] = React.useState(false);
       <SheetDescription>#TRX-001 · Rp 50.000</SheetDescription>
     </SheetHeader>
     <SheetFooter>
-      <Button variant="outline">Tutup</Button>
+      <SheetClose asChild>
+        <Button variant="outline">Tutup</Button>
+      </SheetClose>
     </SheetFooter>
   </SheetContent>
 </Sheet>`,
@@ -388,25 +396,6 @@ const data = [
   action={<Button size="sm" onClick={reload}>Coba lagi</Button>}
 />`,
 
-  "feedback-banner": `import { FeedbackBanner } from "@sofronzz/sekar-ui";
-
-<FeedbackBanner
-  tone="success"
-  title="Transaksi berhasil"
-  description="Dana sudah masuk ke saldo."
-  onClose={() => setClosed(true)}
-/>
-
-// tone: "success" | "info" | "warning" | "error"`,
-
-  "information-alert": `import { InformationAlert } from "@sofronzz/sekar-ui";
-
-<InformationAlert tone="warning" title="Verifikasi diperlukan">
-  Verifikasi akun sebelum pencairan dana.
-</InformationAlert>
-
-// tone: "info" | "warning" | "error"`,
-
   "file-upload": `import { useState } from "react";
 import { FileUpload } from "@sofronzz/sekar-ui";
 
@@ -521,4 +510,93 @@ const [city, setCity] = React.useState("jakarta");
     { value: "bandung", label: "Bandung" },
   ]}
 />`,
+
+  alert: `import { Alert, AlertTitle, AlertDescription, AlertAction } from "@sofronzz/sekar-ui";
+
+// Properti ringkas
+<Alert
+  variant="success"
+  title="Tersimpan"
+  description="Perubahan berhasil disimpan."
+  action={<Button size="sm" variant="outline">Lihat</Button>}
+  onClose={() => setClosed(true)}
+/>
+
+// Komposisi
+<Alert variant="warning">
+  <AlertTitle>Verifikasi diperlukan</AlertTitle>
+  <AlertDescription>Verifikasi akun sebelum pencairan dana.</AlertDescription>
+  <AlertAction>
+    <Button size="sm" variant="outline">Verifikasi</Button>
+  </AlertAction>
+</Alert>
+
+// variant: "info" | "success" | "warning" | "danger"; ada prop icon={false} dan closeLabel`,
+
+  accordion: `import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@sofronzz/sekar-ui";
+
+<Accordion type="single" collapsible defaultValue="shipping">
+  <AccordionItem value="shipping">
+    <AccordionTrigger>Shipping</AccordionTrigger>
+    <AccordionContent>Orders ship within 1-2 business days.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="returns">
+    <AccordionTrigger>Returns</AccordionTrigger>
+    <AccordionContent>Items can be returned within 14 days.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+// type="multiple" dengan value string[] / defaultValue string[]`,
+
+  collapsible: `import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@sofronzz/sekar-ui";
+
+<Collapsible className="gap-2" defaultOpen>
+  <CollapsibleTrigger>Shipping details</CollapsibleTrigger>
+  <CollapsibleContent>
+    <div className="k-panel-alt rounded-md p-3 text-sm text-content-muted">
+      Courier: Sekar Express · Tracking: SKR-889201
+    </div>
+  </CollapsibleContent>
+</Collapsible>
+
+// controlled: <Collapsible open={open} onOpenChange={setOpen}>`,
+
+  carousel: `import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@sofronzz/sekar-ui";
+
+// Mode dengan tombol prev/next + indikator bawah
+<Carousel controls="both" loop>
+  <CarouselContent>
+    {slides.map((slide) => (
+      <CarouselItem key={slide.id}>{slide.content}</CarouselItem>
+    ))}
+  </CarouselContent>
+</Carousel>
+
+// Mode tanpa tombol, tetap dengan indikator bawah
+<Carousel controls="dots">
+  <CarouselContent>...</CarouselContent>
+</Carousel>
+
+// controls: "none" | "buttons" | "dots" | "both"
+// Kontrol manual juga bisa: <CarouselPrevious />, <CarouselNext />, <CarouselDots />
+// CarouselItem default basis-full; override className="basis-1/2" untuk multi-slide`,
+
+  "code-block": `import { CodeBlock } from "@sofronzz/sekar-ui";
+
+<CodeBlock
+  code={'import { Button } from "@sofronzz/sekar-ui";'}
+  lang="tsx"
+  labels={{ copy: "Salin", copied: "Tersalin!", copyAria: "Salin ke clipboard" }}
+/>
+
+// variant="flat" untuk gaya border tipis tanpa shadow pop`,
 };

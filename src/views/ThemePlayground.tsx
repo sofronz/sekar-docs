@@ -7,7 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  InformationAlert,
+  Alert,
   Input,
   Label,
   MetricCard,
@@ -30,7 +30,8 @@ import {
 } from "@sofronzz/sekar-ui";
 import { Plus, Refresh, Sparkles, Wallet } from "@sofronzz/sekar-ui";
 import { useLanguage } from "../i18n";
-import { CodeBlock } from "../site/components/CodeBlock";
+import { CodeBlock } from "@sofronzz/sekar-ui";
+import { UI } from "../site/content";
 
 const PRESETS: Array<{ id: string; color: string; label: "grape" | "blue" | "emerald" | "rose" | "amber" | "cyan" }> = [
   { id: "grape", color: "#7c4dff", label: "grape" },
@@ -191,14 +192,14 @@ const theme = createSekarTheme({
               </Select>
             </div>
 
-            <InformationAlert title={t("theme.note")} tone="info">
+            <Alert title={t("theme.note")} variant="info">
               <span className="font-mono text-xs">
                 {pick({
                   id: "Cukup satu warna primary, palet aksen lain dihitung otomatis.",
                   en: "One primary color is enough; the rest of the accent palette is derived automatically.",
                 })}
               </span>
-            </InformationAlert>
+            </Alert>
           </div>
 
           {/* Preview */}
@@ -305,7 +306,15 @@ const theme = createSekarTheme({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <CodeBlock code={snippet} lang="tsx" />
+                <CodeBlock
+                  code={snippet}
+                  lang="tsx"
+                  labels={{
+                    copy: pick(UI.copy),
+                    copied: pick(UI.copied),
+                    copyAria: pick(UI.copyAria),
+                  }}
+                />
               </CardContent>
             </Card>
           </div>

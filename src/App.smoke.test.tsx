@@ -4,7 +4,7 @@ import { App } from "./App";
 
 beforeEach(() => {
   window.localStorage.clear();
-  document.documentElement.lang = "id";
+  document.documentElement.lang = "en";
 });
 
 afterEach(() => {
@@ -28,8 +28,11 @@ describe("smoke test routing", () => {
   test("halaman docs getting started", async () => {
     renderAt("#/docs");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Dokumentasi Sekar UI" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Introduction" }, { timeout: 5000 }),
     ).toBeTruthy();
+    expect(
+      (await screen.findAllByRole("button", { name: "Design Tokens" }, { timeout: 5000 })).length,
+    ).toBeGreaterThan(0);
   });
 
   test("halaman docs section tokens", async () => {
@@ -44,6 +47,10 @@ describe("smoke test routing", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Components/ }, { timeout: 5000 }),
     ).toBeTruthy();
+    // Daftar komponen ada di sidebar kiri dan setiap artikel punya anchor.
+    expect(
+      (await screen.findAllByRole("button", { name: "Button" }, { timeout: 5000 })).length,
+    ).toBeGreaterThan(0);
   });
 
   test("dashboard preview tampil di /preview", async () => {
@@ -56,7 +63,7 @@ describe("smoke test routing", () => {
   test("deep link ke daftar transaksi", async () => {
     renderAt("#/preview/transactions");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Transaksi" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Transactions" }, { timeout: 5000 }),
     ).toBeTruthy();
   });
 
@@ -77,23 +84,23 @@ describe("smoke test routing", () => {
   test("deep link ke template email", async () => {
     renderAt("#/preview/mail/welcome");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Selamat Datang" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Hi Ayu, welcome aboard!" }, { timeout: 5000 }),
     ).toBeTruthy();
   });
 
   test("halaman CMS posts tampil", async () => {
     renderAt("#/preview/cms/posts");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Artikel" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Posts" }, { timeout: 5000 }),
     ).toBeTruthy();
   });
 
   test("halaman editor artikel baru menampilkan RichTextEditor", async () => {
     renderAt("#/preview/cms/posts/new");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Tulis artikel baru" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Write a new post" }, { timeout: 5000 }),
     ).toBeTruthy();
-    expect(await screen.findByRole("textbox", { name: "Konten" }, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByRole("textbox", { name: "Content" }, { timeout: 5000 })).toBeTruthy();
   });
 
   test("halaman theme playground tampil", async () => {
@@ -113,7 +120,7 @@ describe("smoke test routing", () => {
   test("route lama diarahkan ulang ke preview", async () => {
     renderAt("#/transactions");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Transaksi" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 1, name: "Transactions" }, { timeout: 5000 }),
     ).toBeTruthy();
   });
 });

@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "@sofronzz/sekar-ui";
+import { ArrowUpRight, CodeBlock } from "@sofronzz/sekar-ui";
 import { buttonVariants, cn } from "@sofronzz/sekar-ui";
 import { useLanguage } from "../../i18n";
 import { QUICK_START_SNIPPET, UI } from "../content";
-import { CodeBlock } from "../components/CodeBlock";
 
 /** Teaser docs: contoh quick start + CTA ke dokumentasi lengkap. */
 export function DocsTeaser() {
@@ -32,7 +31,11 @@ export function DocsTeaser() {
         </div>
       </div>
 
-      <CodeBlock code={QUICK_START_SNIPPET} lang="tsx" />
+      <CodeBlock
+        code={QUICK_START_SNIPPET}
+        lang="tsx"
+        labels={{ copy: pick(UI.copy), copied: pick(UI.copied), copyAria: pick(UI.copyAria) }}
+      />
     </section>
   );
 }

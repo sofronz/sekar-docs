@@ -8,7 +8,7 @@ const L = (id: string, en: string): Localized => ({ id, en });
 export const SITE = {
   name: "Sekar UI",
   packageName: "@sofronzz/sekar-ui",
-  version: "1.1.0",
+  version: "1.2.0",
   installCommand: "bun add @sofronzz/sekar-ui",
   npmUrl: "https://www.npmjs.com/package/@sofronzz/sekar-ui",
   repoUrl: "https://github.com/sofronz/sekar-ui",
@@ -31,7 +31,7 @@ export const LIVE_PREVIEW_TABS: Array<{ id: string; route: string; label: Locali
 /* ============================ Landing ============================ */
 
 export const HERO = {
-  eyebrow: L("v1.1.0 · MIT License · React 18+", "v1.1.0 · MIT License · React 18+"),
+  eyebrow: L("v1.2.0 · MIT License · React 18+", "v1.2.0 · MIT License · React 18+"),
   titleLead: L("Bangun admin dashboard", "Build polished admin"),
   titleHighlight: L("Sekar UI", "Sekar UI"),
   titleTail: L("tanpa ribet setup.", "dashboards without the setup."),
@@ -69,8 +69,8 @@ export const FEATURES: FeatureItem[] = [
     icon: "layers",
     title: L("Admin kit lengkap", "Complete admin kit"),
     description: L(
-      "Button, form, DataTable (sorting, filter, seleksi, pagination), chart, dialog, sheet, dropdown, tab, timeline, toast, dan banyak lagi.",
-      "Buttons, forms, DataTable (sorting, filters, selection, pagination), charts, dialogs, sheets, dropdowns, tabs, timelines, toasts, and more.",
+      "Button, form, DataTable (sorting, filter, seleksi, pagination), chart, Accordion, Alert, Carousel, Collapsible, CodeBlock, dialog, sheet, dropdown, tab, timeline, toast, dan banyak lagi.",
+      "Buttons, forms, DataTable (sorting, filters, selection, pagination), charts, Accordion, Alert, Carousel, Collapsible, CodeBlock, dialogs, sheets, dropdowns, tabs, timelines, toasts, and more.",
     ),
   },
   {
@@ -239,6 +239,7 @@ export function DashboardHeader() {
 export type DocBlock =
   | { kind: "p"; text: Localized }
   | { kind: "h2"; text: Localized }
+  | { kind: "h3"; text: Localized }
   | { kind: "code"; lang?: string; code: string }
   | { kind: "list"; items: Localized[] }
   | { kind: "table"; head: Localized[]; rows: Localized[][] }
@@ -254,7 +255,7 @@ export interface DocSection {
 export const DOC_SECTIONS: DocSection[] = [
   {
     id: "getting-started",
-    title: L("Getting Started", "Getting Started"),
+    title: L("Introduction", "Introduction"),
     description: L(
       "Install package publik, import stylesheet sekali, lalu mulai pakai komponen dan ikon dari satu tempat.",
       "Install the public package, import the stylesheet once, then use components and icons from one place.",
@@ -265,6 +266,15 @@ export const DOC_SECTIONS: DocSection[] = [
         text: L(
           "Sekar UI adalah library UI admin dashboard React yang opinionated: palet cream + ink, satu aksen ungu, radius 10px, dan shadow pop yang tegas. React 18+ dan React DOM 18+ adalah peer dependency.",
           "Sekar UI is an opinionated React admin dashboard UI library: cream + ink palette, a single purple accent, 10px radii, and hard pop shadows. React 18+ and React DOM 18+ are peer dependencies.",
+        ),
+      },
+      {
+        kind: "callout",
+        tone: "info",
+        title: L("Baru di 1.2.0", "New in 1.2.0"),
+        text: L(
+          "Accordion, Alert (menggantikan InformationAlert & FeedbackBanner), Carousel dengan mode kontrol, Collapsible, dan CodeBlock. Spinner juga didesain ulang mengikuti gaya Sekar.",
+          "Accordion, Alert (replaces InformationAlert & FeedbackBanner), Carousel with control modes, Collapsible, and CodeBlock. Spinner was redesigned to match Sekar.",
         ),
       },
       { kind: "h2", text: L("Installation", "Installation") },
@@ -376,6 +386,10 @@ pnpm add @sofronzz/sekar-ui react react-dom`,
           [L("--k-color-text", "--k-color-text"), L("#1B1530", "#1B1530")],
           [L("--k-color-accent", "--k-color-accent"), L("#7C4DFF", "#7C4DFF")],
           [L("--k-color-accent-strong", "--k-color-accent-strong"), L("#9469FF", "#9469FF")],
+          [
+            L("--k-color-border-subtle", "--k-color-border-subtle"),
+            L("rgba(27, 21, 48, 0.14)", "rgba(27, 21, 48, 0.14)"),
+          ],
           [L("--k-color-danger", "--k-color-danger"), L("#FF4D6D", "#FF4D6D")],
           [L("--k-color-success", "--k-color-success"), L("#2FD18A", "#2FD18A")],
           [L("--k-color-warning", "--k-color-warning"), L("#FFCB1F", "#FFCB1F")],
@@ -778,15 +792,34 @@ export const DOCS_COMPONENTS_ITEM = {
   ),
 } as const;
 
-/** Daftar navigasi sidebar docs (urutan tampil). */
-export const DOC_NAV: Array<{ id: string; to: string; title: Localized }> = [
-  { id: "getting-started", to: "/docs", title: DOC_SECTIONS[0]!.title },
-  { id: "components", to: "/docs/components", title: DOCS_COMPONENTS_ITEM.title },
+/** Kelompok navigasi sidebar docs. */
+export type DocNavGroupId = "start" | "guides" | "reference";
+
+/** Label kelompok navigasi docs (urutan tampil). */
+export const DOC_NAV_GROUPS: Array<{ id: DocNavGroupId; title: Localized }> = [
+  { id: "start", title: L("Memulai", "Getting started") },
+  { id: "guides", title: L("Panduan", "Guides") },
+  { id: "reference", title: L("Components", "Components") },
+];
+
+/** Satu entri navigasi docs. */
+export interface DocNavEntry {
+  id: string;
+  to: string;
+  title: Localized;
+  group: DocNavGroupId;
+}
+
+/** Daftar navigasi sidebar docs (urutan tampil, juga dipakai prev/next). */
+export const DOC_NAV: DocNavEntry[] = [
+  { id: "getting-started", to: "/docs", title: DOC_SECTIONS[0]!.title, group: "start" },
   ...DOC_SECTIONS.slice(1).map((section) => ({
     id: section.id,
     to: `/docs/${section.id}`,
     title: section.title,
+    group: "guides" as const,
   })),
+  { id: "components", to: "/docs/components", title: DOCS_COMPONENTS_ITEM.title, group: "reference" },
 ];
 
 /** Label umum UI situs (dwibahasa). */
@@ -805,6 +838,19 @@ export const UI = {
     "Pelajari cara install, memakai komponen, mengatur token, dan menyesuaikan tema.",
     "Learn how to install, use components, configure tokens, and customize the theme.",
   ),
+  docsNavAria: L("Navigasi dokumentasi", "Docs navigation"),
+  docsPrevious: L("Sebelumnya", "Previous"),
+  docsNext: L("Berikutnya", "Next"),
+  docsAnchorAria: L("Tautan ke bagian ini", "Link to this section"),
+  docsCopyPage: L("Salin Halaman", "Copy Page"),
+  docsViewMarkdown: L("Lihat sebagai Markdown", "View as Markdown"),
+  docsOpenInV0: L("Buka di v0", "Open in v0"),
+  docsOpenInChatGPT: L("Buka di ChatGPT", "Open in ChatGPT"),
+  docsOpenInClaude: L("Buka di Claude", "Open in Claude"),
+  docsOpenInScira: L("Buka di Scira", "Open in Scira"),
+  docsPreviewTab: L("Preview", "Preview"),
+  docsCodeTab: L("Kode", "Code"),
+  docsBackToDocs: L("Kembali ke dokumentasi", "Back to documentation"),
   featuresEyebrow: L("Kenapa Sekar UI", "Why Sekar UI"),
   featuresTitle: L("Semua yang dibutuhkan dashboard", "Everything a dashboard needs"),
   featuresSubtitle: L(

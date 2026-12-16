@@ -4,7 +4,7 @@ import { ContentState, ToastProvider, TooltipProvider } from "@sofronzz/sekar-ui
 import { LanguageProvider } from "./i18n";
 import { LandingPage } from "./site/LandingPage";
 import { LegacyOrNotFound, SiteLayout } from "./site/SiteLayout";
-import { DocsLayout } from "./site/docs/DocsLayout";
+import { DocsLayout, DocsLoading } from "./site/docs/DocsLayout";
 import { DocsPage } from "./site/docs/DocsPage";
 
 const Shell = React.lazy(() =>
@@ -52,7 +52,7 @@ export function App() {
                   <Route
                     path="components"
                     element={
-                      <React.Suspense fallback={<LoadingScreen />}>
+                      <React.Suspense fallback={<DocsLoading />}>
                         <DocsComponents />
                       </React.Suspense>
                     }

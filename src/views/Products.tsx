@@ -22,7 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  InformationAlert,
+  Alert,
   Input,
   Label,
   MetricCard,
@@ -806,16 +806,16 @@ function ProductDetail({
         <TabsContent value="inventory">
           <div className="flex flex-col gap-4">
             {product.stock === 0 ? (
-              <InformationAlert tone="danger" title={t("products.outOfStockAlertTitle")}>
+              <Alert variant="danger" title={t("products.outOfStockAlertTitle")}>
                 {t("products.outOfStockAlertDesc")}
-              </InformationAlert>
+              </Alert>
             ) : product.stock < LOW_STOCK_THRESHOLD ? (
-              <InformationAlert tone="warning" title={t("products.lowStockAlertTitle")}>
+              <Alert variant="warning" title={t("products.lowStockAlertTitle")}>
                 {t("products.lowStockAlertDesc", {
                   stock: product.stock,
                   threshold: LOW_STOCK_THRESHOLD,
                 })}
-              </InformationAlert>
+              </Alert>
             ) : null}
 
             <Card>

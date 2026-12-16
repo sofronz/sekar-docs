@@ -9,13 +9,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Switch,
   buttonVariants,
   cn,
 } from "@sofronzz/sekar-ui";
 import { Scene } from "../components/Scene";
 import { useLanguage, type Localized } from "../i18n";
 import { SITE, UI } from "./content";
+import { LanguageSwitch } from "./components/LanguageSwitch";
 
 /** Prefix route dashboard lama yang diarahkan ulang ke `/preview`. */
 const LEGACY_PREFIXES = [
@@ -56,40 +56,6 @@ const NAV_ITEMS: Array<{
     match: (pathname) => pathname === "/preview" || pathname.startsWith("/preview/"),
   },
 ];
-
-/** Toggle bahasa ID/EN yang dipakai bersama di navbar & docs. */
-function LanguageSwitch() {
-  const { lang, setLang, pick } = useLanguage();
-  return (
-    <div
-      className="k-panel flex items-center gap-1.5 px-2 py-1"
-      role="group"
-      aria-label={pick(UI.languageAria)}
-    >
-      <span
-        className={cn(
-          "font-display text-[11px] font-bold uppercase",
-          lang === "id" ? "text-content" : "text-content-muted",
-        )}
-      >
-        ID
-      </span>
-      <Switch
-        checked={lang === "en"}
-        onCheckedChange={(checked) => setLang(checked ? "en" : "id")}
-        aria-label={pick(UI.languageAria)}
-      />
-      <span
-        className={cn(
-          "font-display text-[11px] font-bold uppercase",
-          lang === "en" ? "text-content" : "text-content-muted",
-        )}
-      >
-        EN
-      </span>
-    </div>
-  );
-}
 
 /** Navbar sticky situs publik: logo, menu utama, toggle bahasa, dan CTA. */
 function SiteNavbar() {

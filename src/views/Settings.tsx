@@ -13,7 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  InformationAlert,
+  Alert,
   Input,
   Label,
   Progress,
@@ -392,9 +392,9 @@ export function Settings() {
                     </span>
                     <Switch checked={twoFactor} onCheckedChange={setTwoFactor} />
                   </div>
-                  <InformationAlert tone="info" title={t("settings.twoFactorInfoTitle")}>
+                  <Alert variant="info" title={t("settings.twoFactorInfoTitle")}>
                     {t("settings.twoFactorInfoDesc")}
-                  </InformationAlert>
+                  </Alert>
                 </CardContent>
               </Card>
 

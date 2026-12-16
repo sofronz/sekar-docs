@@ -1,5 +1,13 @@
 import * as React from "react";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
   AreaChart,
   Badge,
   BarChart,
@@ -10,7 +18,14 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
   Checkbox,
+  CodeBlock,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Combobox,
   ContentState,
   DataTable,
@@ -19,6 +34,7 @@ import {
   DescriptionList,
   DonutChart,
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -32,12 +48,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-  FeedbackBanner,
   FileUpload,
   Grid,
   GridItem,
   HorizontalBarChart,
-  InformationAlert,
   Input,
   Label,
   LineChart,
@@ -54,6 +68,7 @@ import {
   SelectValue,
   Separator,
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -653,11 +668,21 @@ function SkeletonDemo() {
 }
 
 function SpinnerDemo() {
+  const { pick } = useLanguage();
   return (
-    <div className="flex items-center gap-6">
-      <Spinner size={16} />
-      <Spinner size={24} />
-      <Spinner size={32} />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-6">
+        <Spinner size={16} />
+        <Spinner size={24} />
+        <Spinner size={32} />
+        <Spinner size={40} label={pick({ id: "Memuat data", en: "Loading data" })} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button disabled>
+          <Spinner size={16} tone="current" />
+          {pick({ id: "Memuat…", en: "Loading…" })}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -755,7 +780,9 @@ function DialogDemo() {
           <DialogDescription>{t("demo.orderConfirmDesc")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline">{t("demo.cancel")}</Button>
+          <DialogClose asChild>
+            <Button variant="outline">{t("demo.cancel")}</Button>
+          </DialogClose>
           <Button>{t("demo.continue")}</Button>
         </DialogFooter>
       </DialogContent>
@@ -780,7 +807,9 @@ function SheetDemo() {
           <p>{t("demo.status")}: Success</p>
         </div>
         <SheetFooter>
-          <Button variant="outline">{t("demo.close")}</Button>
+          <SheetClose asChild>
+            <Button variant="outline">{t("demo.close")}</Button>
+          </SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -1062,37 +1091,6 @@ function ContentStateDemo() {
   );
 }
 
-function FeedbackBannerDemo() {
-  const { t } = useLanguage();
-  const [closed, setClosed] = React.useState(false);
-  return (
-    <div className="flex max-w-xl flex-col gap-3">
-      {closed ? (
-        <Button variant="outline" size="sm" onClick={() => setClosed(false)}>
-          {t("demo.showBanner")}
-        </Button>
-      ) : (
-        <FeedbackBanner
-          tone="success"
-          title={t("demo.transactionSuccess")}
-          description={t("demo.fundsCredited")}
-          onClose={() => setClosed(true)}
-        />
-      )}
-      <FeedbackBanner
-        tone="info"
-        title={t("demo.info")}
-        description={t("demo.orderProcessing")}
-      />
-      <FeedbackBanner
-        tone="warning"
-        title={t("demo.warning")}
-        description={t("demo.idRequired")}
-      />
-    </div>
-  );
-}
-
 function TabsDemo() {
   const { t } = useLanguage();
   return (
@@ -1173,16 +1171,172 @@ function TimelineDemo() {
   );
 }
 
-function InformationAlertDemo() {
-  const { t } = useLanguage();
+
+function AlertDemo() {
+  const { pick } = useLanguage();
+  const [dismissed, setDismissed] = React.useState(false);
   return (
     <div className="flex max-w-xl flex-col gap-3">
-      <InformationAlert tone="warning" title={t("demo.verifyTitle")}>
-        {t("demo.verifyBody")}
-      </InformationAlert>
-      <InformationAlert tone="info" title={t("demo.note")}>
-        {t("demo.noteBody")}
-      </InformationAlert>
+      <Alert
+        variant="info"
+        title={pick({ id: "Pembaruan tersedia", en: "Update available" })}
+        description={pick({
+          id: "Versi 1.2.0 sudah siap dipasang di proyek kamu.",
+          en: "Version 1.2.0 is ready to install in your project.",
+        })}
+      />
+      <Alert
+        variant="success"
+        title={pick({ id: "Tersimpan", en: "Saved" })}
+        description={pick({
+          id: "Perubahan artikel berhasil disimpan.",
+          en: "Your post changes were saved.",
+        })}
+        action={
+          <Button size="sm" variant="outline">
+            {pick({ id: "Lihat", en: "View" })}
+          </Button>
+        }
+      />
+      {dismissed ? (
+        <Button variant="outline" size="sm" onClick={() => setDismissed(false)}>
+          {pick({ id: "Tampilkan lagi", en: "Show again" })}
+        </Button>
+      ) : (
+        <Alert
+          variant="warning"
+          title={pick({ id: "Kuota hampir habis", en: "Quota almost used up" })}
+          description={pick({
+            id: "Sisa 2 GB dari 10 GB bulan ini.",
+            en: "2 GB left out of 10 GB this month.",
+          })}
+          onClose={() => setDismissed(true)}
+          closeLabel={pick({ id: "Tutup", en: "Close" })}
+        />
+      )}
+      <Alert variant="danger" icon={false}>
+        <AlertTitle>{pick({ id: "Pembayaran gagal", en: "Payment failed" })}</AlertTitle>
+        <AlertDescription>
+          {pick({
+            id: "Kartu ditolak oleh bank penerbit. Coba kartu lain.",
+            en: "The card was declined by the issuing bank. Try another card.",
+          })}
+        </AlertDescription>
+        <AlertAction>
+          <Button size="sm" variant="outline">
+            {pick({ id: "Coba lagi", en: "Try again" })}
+          </Button>
+        </AlertAction>
+      </Alert>
+    </div>
+  );
+}
+
+function AccordionDemo() {
+  const { pick } = useLanguage();
+  return (
+    <div className="max-w-xl">
+      <Accordion type="single" collapsible defaultValue="shipping">
+        <AccordionItem value="shipping">
+          <AccordionTrigger>{pick({ id: "Pengiriman", en: "Shipping" })}</AccordionTrigger>
+          <AccordionContent>
+            {pick({
+              id: "Pesanan dikirim dalam 1–2 hari kerja setelah pembayaran dikonfirmasi.",
+              en: "Orders ship within 1–2 business days after payment is confirmed.",
+            })}
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="returns">
+          <AccordionTrigger>{pick({ id: "Pengembalian", en: "Returns" })}</AccordionTrigger>
+          <AccordionContent>
+            {pick({
+              id: "Barang dapat dikembalikan dalam 14 hari dengan kondisi asli.",
+              en: "Items can be returned within 14 days in their original condition.",
+            })}
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="support" disabled>
+          <AccordionTrigger>{pick({ id: "Bantuan (nonaktif)", en: "Support (disabled)" })}</AccordionTrigger>
+          <AccordionContent>
+            {pick({ id: "Hubungi tim kami.", en: "Contact our team." })}
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  );
+}
+
+function CollapsibleDemo() {
+  const { pick } = useLanguage();
+  return (
+    <div className="max-w-xl">
+      <Collapsible className="gap-2" defaultOpen>
+        <CollapsibleTrigger>
+          {pick({ id: "Detail pengiriman", en: "Shipping details" })}
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="k-panel-alt rounded-md p-3 text-sm text-content-muted">
+            {pick({
+              id: "Kurir: Sekar Express · Estimasi tiba: 2 hari kerja · No. resi: SKR-889201.",
+              en: "Courier: Sekar Express · ETA: 2 business days · Tracking no: SKR-889201.",
+            })}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  );
+}
+
+function CarouselDemo() {
+  const { pick } = useLanguage();
+  const slides = [1, 2, 3];
+  const renderSlide = (slide: number) => (
+    <CarouselItem key={slide}>
+      <div className="k-panel-alt flex h-28 items-center justify-center font-display text-lg font-bold text-content">
+        Slide {slide}
+      </div>
+    </CarouselItem>
+  );
+  return (
+    <div className="flex max-w-md flex-col gap-6 px-12 py-2">
+      <div className="flex flex-col gap-2">
+        <span className="font-display text-[11px] font-semibold uppercase tracking-wider text-content-muted">
+          {pick({ id: "Dengan tombol", en: "With buttons" })}
+        </span>
+        <Carousel controls="both">
+          <CarouselContent>{slides.map(renderSlide)}</CarouselContent>
+        </Carousel>
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="font-display text-[11px] font-semibold uppercase tracking-wider text-content-muted">
+          {pick({ id: "Tanpa tombol (geser)", en: "No buttons (swipe)" })}
+        </span>
+        <Carousel controls="dots">
+          <CarouselContent>{slides.map(renderSlide)}</CarouselContent>
+        </Carousel>
+      </div>
+    </div>
+  );
+}
+
+function CodeBlockDemo() {
+  const { pick } = useLanguage();
+  const code = `import { Button } from "@sofronzz/sekar-ui";
+
+export function SaveButton() {
+  return <Button variant="primary">Simpan</Button>;
+}`;
+  return (
+    <div className="max-w-xl">
+      <CodeBlock
+        code={code}
+        lang="tsx"
+        labels={{
+          copy: pick({ id: "Salin", en: "Copy" }),
+          copied: pick({ id: "Tersalin!", en: "Copied!" }),
+          copyAria: pick({ id: "Salin ke clipboard", en: "Copy to clipboard" }),
+        }}
+      />
     </div>
   );
 }
@@ -1509,20 +1663,61 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     demo: ContentStateDemo,
   },
   {
-    id: "feedback-banner",
-    name: "FeedbackBanner",
+    id: "alert",
+    name: "Alert",
     group: "Feedback",
-    description: { id: "Banner feedback sebaris.", en: "Inline feedback banner." },
-    demo: FeedbackBannerDemo,
+    description: {
+      id: "Alert serbaguna (properti maupun komposisi) dengan variant info, success, warning, danger, aksi, dan tombol tutup.",
+      en: "All-purpose alert (props or composition) with info, success, warning, danger variants, action, and close button.",
+    },
+    demo: AlertDemo,
   },
   {
-    id: "information-alert",
-    name: "InformationAlert",
-    group: "Feedback",
-    description: { id: "Alert informatif dengan penjelasan.", en: "Informational alert with explanation." },
-    demo: InformationAlertDemo,
+    id: "accordion",
+    name: "Accordion",
+    group: "Layout",
+    description: {
+      id: "Daftar panel buka-tutup (single/multiple) dengan navigasi keyboard.",
+      en: "Expandable panel list (single/multiple) with keyboard navigation.",
+    },
+    demo: AccordionDemo,
+  },
+  {
+    id: "collapsible",
+    name: "Collapsible",
+    group: "Layout",
+    description: {
+      id: "Disclosure sederhana controlled/uncontrolled untuk konten apa pun.",
+      en: "Simple controlled/uncontrolled disclosure for any content.",
+    },
+    demo: CollapsibleDemo,
+  },
+  {
+    id: "carousel",
+    name: "Carousel",
+    group: "Layout",
+    description: {
+      id: "Carousel scroll-snap native dengan mode kontrol buttons/dots/both/none.",
+      en: "Native scroll-snap carousel with buttons/dots/both/none control modes.",
+    },
+    demo: CarouselDemo,
+  },
+  {
+    id: "code-block",
+    name: "CodeBlock",
+    group: "Primitive",
+    description: {
+      id: "Blok kode dengan label bahasa dan tombol salin built-in.",
+      en: "Code block with language label and built-in copy button.",
+    },
+    demo: CodeBlockDemo,
   },
 ];
+
+/** Daftar komponen terurut alfabetis berdasarkan nama (untuk daftar navigasi). */
+export const COMPONENT_DOCS_SORTED: ComponentDoc[] = [...COMPONENT_DOCS].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 /** Cari satu dokumen berdasarkan id. */
 export function findComponentDoc(id: string): ComponentDoc | undefined {

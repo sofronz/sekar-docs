@@ -1,111 +1,77 @@
-# Plan: CMS Preview + Rich Text Editor + Theme Playground (Sekar UI & Preview)
+# Plan: Tambah Komponen Baru di `@sofronzz/sekar-ui`
 
 ## 1. Ringkasan & Pendekatan Teknis
 
-Tiga deliverable yang saling terkait:
+Menambah 5 komponen ke library lokal `../sekar-ui/packages/react`, mengikuti konvensi yang sudah ada (TypeScript strict, `forwardRef`, `cn`, `cva`, `data-slot`, DocBlock Indonesia, tanpa dependency baru):
 
-| Deliverable | Lokasi | Inti |
+| Komponen | Inti API | Catatan desain |
 | --- | --- | --- |
-| **Rich Text Editor & content styling** | Library `sekar-ui` | Komponen `RichTextEditor` (custom, tanpa dependency berat) + CSS `.k-prose`/`.k-editor-content` yang bisa dipakai editor mana pun, plus adapter styling untuk **Quill**, **TinyMCE**, **Summernote** |
-| **Theme Playground (ganti primary color)** | Preview dashboard (`/preview/theme`) | UI untuk mengubah warna primary/aksen, radius, dll lalu melihat seluruh komponen berubah live; didukung otomatisasi derivasi palet aksen di `SekarProvider` |
-| **CMS Management preview (blog)** | Preview dashboard (`/preview/cms/*`) | Halaman Posts (list + editor artikel), Categories, Media — showcase dashboard CMS memakai DataTable, Dialog, Select, RichTextEditor |
+| **Alert** | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`; prop `variant?: "info" \| "success" \| "warning" \| "danger"` | Primitive alert komposisiala shadcn (judul/deskripsi/aksi bebas), `role="alert"`, memakai token & gaya panel Sekar (`k-panel-alt`, border kiri status). Berbeda dari `InformationAlert` (sudah ada, tetap dipertahankan) |
+| **Accordion** | `Accordion` (`type: "single" \| "multiple"`, `defaultValue`, `value`, `onValueChange`, `collapsible`), `AccordionItem` (`value`), `AccordionTrigger`, `AccordionContent` | Custom accessible tanpa dependency baru: `<button aria-expanded aria-controls>`, `role="region"`, navigasi keyboard ArrowUp/Down/Home/End antar trigger, animasi buka/tutup via CSS grid-rows, gaya `k-panel` + border antar item, chevron internal SVG |
+| **Collapsible** | `Collapsible` (`open`, `defaultOpen`, `onOpenChange`), `CollapsibleTrigger`, `CollapsibleContent` | Disclosure generik controlled/uncontrolled, `aria-expanded`/`aria-controls`, konten bisa diisi komponen Sekar apa pun |
+| **Carousel** | `Carousel` (root + context), `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `CarouselDots` (opsional indikator) | Native scroll-snap (`overflow-x-auto snap-x mandatory`) tanpa dependency; tombol prev/next memakai `Button` Sekar (ukuran ikon) dan disabled di ujung; dukung `labels` (aria prev/next) + `loop` sederhana (wrap ke ujung) opsional; cleanup listener `scroll`/`resize` |
+| **Code Block** | Sudah ada (`CodeBlock` + `CodeBlockProps`/`CodeBlockLabels` dari pekerjaan sebelumnya) | Tidak bikin ulang: register ke registry preview + docs agar muncul di halaman referensi, rapikan ekspor/dokumentasi library |
 
-**Pendekatan penting:**
-- **Editor: tidak membundel Quill/TinyMCE/Summernote.** Library memakai pendekatan yang sama dengan `DateInput`/`TimeInput`/`Combobox` — komponen custom sendiri (`contenteditable` + toolbar) tanpa dependency eksternal. Untuk pemakai yang sudah memakai Quill/TinyMCE/Summernote, library menyediakan **CSS tematik** agar tampilan konten & chrome editor mengikuti token Sekar (via class wrapper `.k-editor-quill`, `.k-editor-tinymce`, `.k-editor-summernote` + `.k-editor-content`). Ini menghindari bundle membengkak untuk consumer yang tidak butuh editor.
-- **Theme system: auto-derive palet aksen.** Saat ini `SekarProvider` hanya mengganti `--k-color-accent`; token turunan (`accentStrong`, `accentAlt`, `accentSoft`, `ring`, `switchOnBg`, `accentHover`, `accentText`) tetap nilai default ungu. Ditambahkan helper derivasi warna di library: cukup kirim `accent` dan token turunannya dihitung otomatis (mix dengan white/black/surface + kontras teks via luminance). Ini membuat "ganti warna primary" benar-benar konsisten di semua komponen.
-- **CMS preview bersifat demo front-end** (mock data lokal, tanpa backend); cukup meyakinkan secara visual & interaktif.
-- **Preview app tetap konsumsi package npm `@sofronzz/sekar-ui`.** Selama pengembangan library baru, preview sementara diarahkan ke `file:../sekar-ui/packages/ui` (hasil build), lalu dikembalikan ke `^1.1.0` setelah user publish. (Lihat Risiko #1.)
+**Preview app:** daftarkan kelima komponen ke `src/views/components/registry.tsx` (demo interaktif) & `src/views/components/usages.ts` (snippet) supaya otomatis muncul di `/preview/components`, `/docs/components`, dan halaman Components. Tidak ada perubahan styling custom — semua memakai komponen/token Sekar.
+
+**Library docs:** tambah entri di `docs/components.md` dan `CHANGELOG.md` (versi `Unreleased`), plus bump versi package? Tidak publish — cukup changelog Unreleased agar user yang memutuskan bump.
+
+**Trade-off:** Accordion/Collapsible/Carousel diimplementasikan custom (bukan menambah `@radix-ui/react-accordion`/`collapsible`/`carousel`) supaya dependency tetap ringan dan konsisten dengan Tabs/ToggleButton/Switch yang juga custom. Konsekuensinya kode aksesibilitas & animasi harus ditulis dan diuji manual.
 
 ## 2. Daftar File Terdampak
 
-### A. Library `../sekar-ui` (boleh diedit)
+### A. Library `../sekar-ui`
 
 **Baru**
 
 | File | Tanggung jawab |
 | --- | --- |
-| `packages/react/src/components/rich-text-editor/rich-text-editor.tsx` | Komponen `RichTextEditor`: toolbar (Bold, Italic, Underline, Strikethrough, H2, H3, Bullet/Numbered list, Quote, Code, Link, Clear formatting, Undo/Redo) + area `contenteditable`; controlled/uncontrolled (`value`, `defaultValue`, `onChange`, `placeholder`, `disabled`, `minHeight`, `className`); sinkronisasi caret yang aman |
-| `packages/surface/src/prose.css` | Styling konten kaya: `.k-prose` / `.k-editor-content` (heading, p, ul/ol, blockquote, code/pre, a, img, table, hr) + adapter `.k-editor-quill .ql-editor`, `.k-editor-tinymce .mce-content-body`, `.k-editor-summernote .note-editable` memakai token Sekar |
-| `packages/ui/src/color.ts` | Utility warna murni: parse hex/rgb, mix, luminance, pilih teks kontras (`deriveAccentTokens`, `createSekarTheme`) |
-| `packages/ui/src/color.test.ts` | Unit test derivasi warna & kontras |
+| `packages/react/src/components/alert/alert.tsx` | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`, tipe `AlertVariant` |
+| `packages/react/src/components/accordion/accordion.tsx` | Accordion single/multiple, context item, trigger/content, keyboard nav, animasi grid |
+| `packages/react/src/components/collapsible/collapsible.tsx` | Collapsible root/trigger/content controlled & uncontrolled |
+| `packages/react/src/components/carousel/carousel.tsx` | Carousel scroll-snap + prev/next + dots + labels + context |
 
 **Diubah**
 
 | File | Perubahan |
 | --- | --- |
-| `packages/icons/src/icons.tsx` | Tambah ikon editor & CMS: `Bold`, `Italic`, `Underline`, `Strikethrough`, `List`, `ListOrdered`, `Quote`, `Code`, `Undo`, `Redo`, `Heading2`, `Heading3`, `RemoveFormatting`, `Image`, `Tag` (gaya 24×24 stroke 2 existing) |
-| `packages/react/src/index.ts` | Export `RichTextEditor` + tipe `RichTextEditorProps` |
-| `packages/surface/src/index.css` | `@import "./prose.css"` |
-| `packages/ui/scripts/build-css.mjs` | Tambahkan `prose.css` ke daftar file surface yang di-bundle (saat ini hardcode 3 file) |
-| `packages/ui/src/provider.tsx` | Perluas `SekarTheme` (`accentHover`, `ring`, `switchOnBg`, `switchOffBg`, `switchThumb`) + derivasi otomatis token aksen saat `accent` diberikan tanpa override eksplisit; `themeToCssVars` menyertakan hasil derivasi |
-| `packages/ui/src/index.ts` | Export `createSekarTheme`, `deriveAccentTokens` (opsional untuk consumer) |
-| `packages/ui/package.json` | Bump versi `1.0.2` → `1.1.0` |
-| `README.md`, `packages/ui/README.md`, `docs/components.md`, `docs/design-tokens.md`, `CHANGELOG.md` | Dokumentasi komponen baru, editor, theming auto-derive, changelog 1.1.0 |
-| `docs/rich-text-editor.md` (baru) | Panduan pemakaian editor bawaan + integrasi Quill/TinyMCE/Summernote |
+| `packages/react/src/index.ts` | Ekspor komponen & tipe baru (`Alert*`, `Accordion*`, `Collapsible*`, `Carousel*`) |
+| `docs/components.md` | Dokumentasi singkat API kelima komponen |
+| `CHANGELOG.md` | Bagian `Unreleased` → Added komponen baru |
+| `packages/ui/dist/*` | Hasil `bun run build` (tokens + tsup + CSS) agar preview memakai versi terbaru (symlink lokal) |
 
-### B. Preview app `sekar-preview`
-
-**Baru**
-
-| File | Tanggung jawab |
-| --- | --- |
-| `src/data/cms.ts` | Mock data CMS: `POSTS`, `CATEGORIES`, `MEDIA` + tipe; data dwibahasa untuk konten artikel |
-| `src/views/cms/Posts.tsx` | Daftar artikel: metric cards, DataTable (judul, penulis, kategori, status draft/published/scheduled, views, tanggal), filter status/kategori, aksi baris (edit, lihat, hapus), tombol "Tulis artikel" |
-| `src/views/cms/PostEditor.tsx` | Form editor artikel: judul, slug, excerpt, kategori, status, `RichTextEditor` konten, panel SEO/preview, tombol simpan draft & publish, toast, route `new` & `:id` |
-| `src/views/cms/Categories.tsx` | CRUD kategori sederhana dengan DataTable + Dialog tambah/edit + toast |
-| `src/views/cms/Media.tsx` | Grid media library (tile mock, copy URL, filter tipe, tombol upload → toast) |
-| `src/views/ThemePlayground.tsx` | Playground tema: pilihan preset warna primary + color picker custom, slider radius, pilihan font; preview live (Button, Badge, Card, MetricCard, Input, Tabs, Alert, DataTable kecil, editor) via `SekarProvider`; reset; snippet kode `theme` copyable |
-| `src/site/docs` section `rich-text-editor` (konten di `src/site/content.ts`) | Dokumentasi publik editor + integrasi Quill/TinyMCE/Summernote + link playground |
-
-**Diubah**
+### B. Preview `sekar-preview`
 
 | File | Perubahan |
 | --- | --- |
-| `src/dashboard/Shell.tsx` | Lazy import view baru; menu sidebar **CMS** (dropdown: Posts, Categories, Media) + item **Theme**; route `/preview/cms`, `/preview/cms/posts`, `/preview/cms/posts/new`, `/preview/cms/posts/:id`, `/preview/cms/categories`, `/preview/cms/media`, `/preview/theme`; tambahkan juga ke menu mobile |
-| `src/i18n.tsx` | Key dwibahasa untuk seluruh label CMS, editor, dan theme playground |
-| `src/views/components/registry.tsx` | Demo `RichTextEditor` di daftar komponen (grup Kontrol) |
-| `src/views/components/usages.ts` | Snippet `rich-text-editor` (dan snippet integrasi Quill/TinyMCE/Summernote) |
-| `src/site/content.ts` | Tambah section docs `rich-text-editor`, update section `theming` (auto-derive primary), update `DOC_NAV`; update fitur landing bila perlu |
-| `src/data/data.test.ts` | Tambah test validasi data CMS (ID unik, status valid, slug unik) |
-| `src/App.smoke.test.tsx` | Smoke test route `/preview/cms`, `/preview/cms/posts/new`, `/preview/theme` |
-| `scripts/capture-screenshots.mjs` | Tambah shot CMS (posts, editor) dan theme playground |
-| `package.json` | Sementara arahkan ke `file:../sekar-ui/packages/ui` selama dev; kembali ke `^1.1.0` setelah publish |
-| `src/site/screenshots.ts`, `PreviewGallery.tsx` (opsional) | Tambah kartu galeri CMS & Theme setelah screenshot baru tersedia |
+| `src/views/components/registry.tsx` | Tambah demo: `alert`, `accordion`, `collapsible`, `carousel`, `code-block` (grup sesuai kategori existing: Alert → Feedback; Accordion/Collapsible/Carousel/CodeBlock → Layout/Primitive) |
+| `src/views/components/usages.ts` | Snippet `COMPONENT_USAGE` untuk kelima komponen |
+| `src/i18n.tsx` (opsional) | Key label demo bila perlu (sebagian besar label teks demo bisa dwibahasa lewat `pick`) |
+| `src/App.smoke.test.tsx` | Tidak wajib berubah; opsional cek `/docs/components` memuat link komponen baru |
 
 ## 3. Langkah Eksekusi Detail (Bernomor)
 
-### Tahap 1 — Library `sekar-ui`
-1. Tambah ikon editor & CMS di `packages/icons/src/icons.tsx` mengikuti pola ikon existing (stroke 2, 24×24, currentColor).
-2. Tulis `packages/ui/src/color.ts` (parse hex 3/6 & rgb, mix, luminance, derivasi token aksen, `createSekarTheme`) + `color.test.ts`.
-3. Perluas `packages/ui/src/provider.tsx`: tambah key tema baru, panggil derivasi saat `accent` ada (tanpa menimpa field yang dikirim eksplisit), update `themeToCssVars`. Export helper dari `packages/ui/src/index.ts`.
-4. Tulis `RichTextEditor` (`packages/react/src/components/rich-text-editor/rich-text-editor.tsx`): toolbar button styled Sekar, `document.execCommand` (dengan fallback `document.execCommand` — didukung luas untuk editing; dipilih demi kesederhanaan & tanpa dependency) atau Selection/Range API untuk heading/format; implementasi controlled/uncontrolled, prevent default pada `Ctrl+B/I/U`, `onPaste` bersihkan atribut berbahaya (script/style/on*), aria-label & aria-pressed di tombol. Export dari `packages/react/src/index.ts`.
-5. Tulis `packages/surface/src/prose.css` (konten `.k-prose` / `.k-editor-content` + adapter Quill/TinyMCE/Summernote), import di `surface/src/index.css`, dan daftarkan di `packages/ui/scripts/build-css.mjs`.
-6. Update dokumentasi library (`README.md`, `packages/ui/README.md`, `docs/*`, `CHANGELOG.md`) + bump versi `1.1.0`.
-7. Jalankan `bun run tokens:build`, `bun run typecheck`, `bun run test`, `bun run build` di `../sekar-ui` (root repo). Verifikasi `dist/index.d.ts` memuat `RichTextEditor` dan `styles.css` memuat `.k-prose`.
-
-### Tahap 2 — Preview app
-8. Arahkan `sekar-preview/package.json` sementara ke `file:../sekar-ui/packages/ui` + `bun install`, pastikan preview bisa import `RichTextEditor` & helper tema baru.
-9. Buat `src/data/cms.ts` + test data; tambah i18n keys (`cms.*`, `theme.*`).
-10. Bangun `ThemePlayground.tsx`: state `theme` (`accent`, `radius`, `fontDisplay`/`fontBody` opsional), `SekarProvider theme={theme}` membungkus konten halaman (atau seluruh app lewat route-level wrapper — dipilih membungkus konten playground + preview panel dengan `themeToCssVars` di container agar tidak mengganggu sidebar), preset palette, color input, slider radius, reset, `CodeBlock` snippet.
-11. Bangun halaman CMS berurutan: `Categories.tsx` → `Posts.tsx` → `PostEditor.tsx` (pakai `RichTextEditor`) → `Media.tsx`. Gunakan pola existing (Card/MetricCard/DataTable/Dialog/Select/Toast) dan `useLanguage`.
-12. Integrasikan routing & sidebar di `Shell.tsx` (grup CMS + Theme, versi desktop & mobile dropdown) dan update `registry.tsx` + `usages.ts`.
-13. Update docs site `src/site/content.ts` (section editor + theming) dan smoke test; update `capture-screenshots.mjs`.
-14. Jalankan validasi preview: `bun run typecheck`, `bun test`, `bun run build`.
-
-### Tahap 3 — Finalisasi dependency
-15. Setelah user publish `@sofronzz/sekar-ui@1.1.0` ke npm, ubah `package.json` preview kembali ke `"@sofronzz/sekar-ui": "^1.1.0"` + `bun install`, lalu jalankan ulang typecheck/test/build.
+1. **Alert** — tulis `alert.tsx`: `alertVariants` (cva) untuk tone (border kiri warna status, `k-panel-alt`), `Alert` (`role="alert"`, `data-slot="alert"`), `AlertTitle`, `AlertDescription`, `AlertAction`; ikon status opsional internal (SVG inline, pola sama dengan InformationAlert/Select). Ekspor tipe `AlertVariant`.
+2. **Collapsible** — tulis `collapsible.tsx`: context `{ open, toggle, setOpen }`, `Collapsible` mendukung `open`/`defaultOpen`/`onOpenChange`, `CollapsibleTrigger` (`aria-expanded`, `aria-controls`, `type="button"`), `CollapsibleContent` dengan wrapper grid-rows untuk animasi halus + `id` dari `useId`, `hidden` ketika tertutup & tidak `forceMount` (`forceMount` opsional jika dibutuhkan Accordion). Tutup/buka merata juga saat `disabled` di trigger.
+3. **Accordion** — tulis `accordion.tsx` memakai ulang logika disclosure (bisa internal helper, tidak perlu export): root context `{ type, value: string[], toggle(value), collapsible }`, item context `{ value, open, triggerId, contentId }`; `AccordionItem` (`k-panel`/list item dengan border pemisah), `AccordionTrigger` (`font-display`, chevron inline berputar saat open, keyboard ArrowUp/Down/Home/End antar trigger), `AccordionContent` (`role="region"`, `aria-labelledby`, animasi grid). `type="single"` default `defaultValue?: string`; `type="multiple"` `defaultValue?: string[]`; callback `onValueChange(value: string | string[])` menyesuaikan tipe. Validasi `collapsible` untuk single (bila false, klik item aktif tidak menutup).
+4. **Carousel** — tulis `carousel.tsx`: context berisi `scrollRef`, `canPrev`, `canNext`, `scrollBy(dir)`, `scrollTo(index)`, jumlah item/`current` (dihitung dari posisi scroll). `Carousel` membungkus `role="region" aria-roledescription="carousel"`; `CarouselContent` = track `flex overflow-x-auto snap-x snap-mandatory` (sembunyikan scrollbar via utility library yang ditambahkan di `surface` bila perlu, mis. `.k-no-scrollbar`); `CarouselItem` = `shrink-0 snap-start basis-full` (bisa dioverride `basis-1/2`, dst.); `CarouselPrevious`/`CarouselNext` = `Button` Sekar ukuran ikon, aria-label dari prop `labels` (default English), disabled sesuai `canPrev/canNext` kecuali `loop`; `CarouselDots` = tombol indikator per item (butuh `count` via context item registration / `itemsCount` prop). Listener `scroll` (passive) + `ResizeObserver` (guard `typeof ResizeObserver !== "undefined"`) di-cleanup.
+5. **CodeBlock** — pastikan `CodeBlock` sudah ter-export dan build; tidak ada perubahan API kecuali perbaikan kecil bila ditemukan saat dipakai demo (mis. dukungan `forceMount` tidak relevan). Tambahkan dokumentasi di `docs/components.md`.
+6. **Ekspor & build library** — update `packages/react/src/index.ts`; jalankan `bun run typecheck`, `bun run test`, `bun run build` di root `../sekar-ui`; verifikasi `dist/index.d.ts` & `dist/index.js` memuat `Alert`, `Accordion`, `Collapsible`, `Carousel`, `CodeBlock`.
+7. **Registry preview** — tambah 5 entri di `COMPONENT_DOCS` beserta demo kecil yang memakai komponen Sekar (Button, Card, dll) dan state React; `usages.ts` snippet import+pakai.
+8. **Validasi preview** — `bun run typecheck`, `bun test`, `bun run build`; cek `/preview/components` dan `/docs/components` memuat komponen baru.
+9. **Dokumentasi library** — update `docs/components.md` & `CHANGELOG.md` (Unreleased).
 
 ## 4. Analisis Risiko & Edge Case
 
-1. **⚠️ Alur publish & dependency npm (butuh keputusan)** — preview sudah tidak bergantung ke folder sibling. Fitur baru (`RichTextEditor`, derivasi tema) hanya ada di `1.1.0` setelah publish. Selama dev kita pakai `file:../sekar-ui/packages/ui` (butuh `dist` ter-build). Setelah selesai, perlu **user publish versi baru** agar preview kembali pakai npm. Konfirmasi apakah setuju pakai `file:` sementara.
-2. **Editor `contenteditable` & sinkronisasi state** — React tidak boleh menimpa `innerHTML` di setiap `onChange` (kursor melompat). Solusi: tulis `innerHTML` hanya saat `value` eksternal berbeda dari `ref.current.innerHTML` pada effect, dan abaikan render loop saat perubahan berasal dari dalam editor.
-3. **XSS / sanitasi HTML** — `RichTextEditor` menghasilkan HTML. Sanitasi `onPaste` hanya baseline (hapus `<script>`, atribut `on*`, `javascript:` URL). Consumer tetap harus sanitize di server saat menyimpan/menampilkan konten. Didokumentasikan jelas di docs.
-4. **Konsistensi keyboard & aksesibilitas** — tombol toolbar wajib `type="button"`, `aria-label`, `aria-pressed`; jangan menelan shortcut browser di luar fokus editor; `role="textbox"` + `aria-multiline`.
-5. **Highlight toolbar state** — pemakaian `document.execCommand` deprecated tapi masih didukung semua browser utama & paling praktis tanpa dependency. State aktif tombol (bold/italic) bisa memakai `document.queryCommandState`. Jangan panggil saat editor tak fokus.
-6. **Derivasi warna tema** — format input bisa hex 3/6, `rgb()`, atau nilai CSS tak dikenal (mis. `var(...)`/`hsl()`): parser harus fallback aman (tidak menimpa token turunan bila tidak bisa di-parse, atau biarkan override manual menang). Kontras teks aksen dihitung dari luminance relatif; `radius` dalam angka/string tetap seperti perilaku lama. Test wajib mencakup input aneh.
-7. **Scope CSS variable & portal** — `SekarProvider` menulis variabel ke `documentElement`, jadi di Theme Playground efeknya global selama halaman aktif (termasuk sidebar) dan di-restore saat unmount. Perlu dipastikan reset `theme` tidak bocor ke route lain (provider unmount cleanup sudah ada di provider existing — verifikasi ulang). Dialog/portal tetap mewarisi tema.
-8. **CSS build library hardcode file list** — `build-css.mjs` saat ini membaca 3 file surface eksplisit; kalau `prose.css` tidak didaftarkan, styling tidak masuk `styles.css`. Wajib dicek setelah build.
-9. **Ukuran bundle preview** — halaman CMS, Theme Playground, dan demo editor tetap `React.lazy` seperti halaman lain; `RichTextEditor` kecil (tanpa dependency), tidak menambah chunk vendor.
-10. **Data CMS mock & i18n** — data artikel dwibahasa bisa menggandakan ukuran mock; cukup 6–8 post contoh. Pastikan semua label UI memakai `t()`/`pick()` dan tidak hardcode bahasa.
-11. **Kompatibilitas API** — perubahan `SekarTheme`/`themeToCssVars` bersifat aditif; token lama tetap, derivasi hanya mengisi field turunan yang tidak dikirim eksplisit. Tidak boleh memecahkan test theming existing (`provider.test.ts`).
-12. **Menambah komponen ke registry preview** — `COMPONENT_DOCS` versi library baru harus sinkron dengan `usages.ts`; `RichTextEditor` demo membutuhkan `TooltipProvider`/`ToastProvider` (sudah ada di root `App.tsx`).
+1. **Kontrolled vs uncontrolled** — semua komponen stateful (Accordion, Collapsible, Carousel minimal internal) harus benar saat `value`/`open` diisi dan tidak diisi; jangan update state internal bila terkontrol. Test manual/typecheck memastikan callback menerima tipe benar (single vs multiple).
+2. **Aksesibilitas** — trigger wajib `type="button"`, `aria-expanded`, `aria-controls`; content `role="region"` + `aria-labelledby`; Carousel `aria-roledescription="carousel"`, tombol punya `aria-label` dwibahasa via `labels`; pastikan urutan fokus & tidak menelan keyboard di luar komponen.
+3. **ID unik & SSR** — gunakan `React.useId()` untuk pasangan trigger/content; jangan akses `window`/`document` saat render (hanya effect) agar aman SSR/Next.js.
+4. **Animasi collapse** — pakai grid-template-rows `0fr/1fr` agar tinggi fleksibel; saat tertutup pastikan konten tidak bisa difokus (`hidden`/`inert` atau unmount) dan tidak ada layout shift. Hormati `prefers-reduced-motion` bila menambah transition.
+5. **Keyboard Accordion** — ArrowUp/Down/Home/End hanya di antara trigger pada satu root accordion; skip item disabled; fokus tidak bocor ke elemen lain.
+6. **Carousel scroll listener & resize** — `scroll` event cepat memicu re-render; batasi dengan state boolean `canPrev/canNext` (hanya update saat berubah) atau rAF. Guard `ResizeObserver` tidak tersedia (happy-dom/SSR). Bersihkan listener & observer saat unmount.
+7. **Loop/disabled tombol Carousel** — pembulatan `scrollLeft` desimal (zoom/DPR) bisa bikin `canNext` salah di ujung; gunakan toleransi ±1px.
+8. **Nama tipe bentrok** — `AlertTone` sudah dipakai `InformationAlert`; komponen `Alert` memakai `AlertVariant` agar tidak collision di entry `@sofronzz/sekar-ui`.
+9. **Ukuran bundle** — komponen tanpa dependency baru; pastikan tsup `treeshake` tetap jalan dan tidak ada import lintas file yang menarik seluruh package.
+10. **Regresi** — jangan mengubah `InformationAlert`/`FeedbackBanner`/`Tabs` yang sudah ada; `CodeBlock` sudah dipakai preview dengan varian default, jadi perubahan API hanya boleh aditif.
+11. **Registry preview sinkron** — id di `COMPONENT_DOCS` harus unik & punya entri `COMPONENT_USAGE` yang cocok; urutan/​grup mengikuti pola existing agar `group.*` i18n tetap valid (tidak menambah group baru tanpa key).
+12. **Test library** — belum ada test komponen di library (hanya color/provider); jangan menambah testing-library dependency yang tidak ada; validasi utama lewat `typecheck` + `build` + demo interaktif di preview.

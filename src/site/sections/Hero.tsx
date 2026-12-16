@@ -16,7 +16,7 @@ import {
 } from "@sofronzz/sekar-ui";
 import { useLanguage } from "../../i18n";
 import { HERO, SITE, UI } from "../content";
-import { InstallCommand } from "../components/CodeBlock";
+import { InstallCommand } from "../components/InstallCommand";
 
 const SPARK: ChartPoint[] = [8, 12, 10, 16, 14, 20, 18, 24].map((value, i) => ({
   label: String(i),

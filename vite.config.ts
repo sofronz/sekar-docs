@@ -6,6 +6,12 @@ export default defineConfig({
   // (https://user.github.io/<repo>/) maupun custom domain.
   base: "./",
   plugins: [react()],
+  resolve: {
+    // @sofronzz/sekar-ui di-link dari folder lokal (symlink) sehingga
+    // realpath-nya punya node_modules React sendiri. Dedupe agar selalu
+    // memakai satu instance React milik preview.
+    dedupe: ["react", "react-dom"],
+  },
   build: {
     rollupOptions: {
       output: {

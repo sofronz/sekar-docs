@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  InformationAlert,
+  Alert,
   MetricCard,
   Tabs,
   TabsContent,
@@ -539,9 +539,9 @@ function TransactionDetail({
           </div>
 
           {transaction.note ? (
-            <InformationAlert tone="info" title={t("tx.note")} className="mt-4">
+            <Alert variant="info" title={t("tx.note")} className="mt-4">
               {pick(transaction.note)}
-            </InformationAlert>
+            </Alert>
           ) : null}
         </TabsContent>
 

@@ -1239,9 +1239,9 @@ interface LanguageContextValue {
 const LanguageContext = React.createContext<LanguageContextValue | null>(null);
 
 function readInitialLang(): Language {
-  if (typeof window === "undefined") return "id";
+  if (typeof window === "undefined") return "en";
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === "en" ? "en" : "id";
+  return stored === "id" ? "id" : "en";
 }
 
 /**

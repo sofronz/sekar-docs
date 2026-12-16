@@ -35,7 +35,7 @@ import {
   cn,
   useToast,
 } from "@sofronzz/sekar-ui";
-import { COMPONENT_DOCS } from "../views/components/registry";
+import { COMPONENT_DOCS_SORTED } from "../views/components/registry";
 import { PAGE_EXAMPLES } from "../views/pages/registry";
 import { MAIL_TEMPLATES } from "../views/mail/registry";
 import { Scene } from "../components/Scene";
@@ -351,7 +351,7 @@ export function Shell() {
 
             {componentsOpen ? (
               <div className="flex flex-col gap-1 pl-3">
-                {COMPONENT_DOCS.map((doc) => {
+                {COMPONENT_DOCS_SORTED.map((doc) => {
                   const active = componentId === doc.id;
                   return (
                     <button
@@ -565,7 +565,7 @@ export function Shell() {
                   ))}
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{t("app.components")}</DropdownMenuLabel>
-                  {COMPONENT_DOCS.map((doc) => (
+                  {COMPONENT_DOCS_SORTED.map((doc) => (
                     <DropdownMenuItem key={doc.id} onSelect={() => goComponent(doc.id)}>
                       {doc.name}
                     </DropdownMenuItem>
